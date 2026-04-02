@@ -1,0 +1,110 @@
+<?php
+$MY_PASSWORD = "123"; 
+session_start();
+
+if (isset($_GET['logout'])) { session_destroy(); header("Location: index.php"); exit(); }
+
+// Admin Login Logic
+if (!isset($_SESSION['loggedin'])) {
+    if (isset($_POST['admin_pass']) && $_POST['admin_pass'] == $MY_PASSWORD) { 
+        $_SESSION['loggedin'] = true; 
+        header("Location: index.php"); exit();
+    }
+    ?>
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Admin Login / X</title>
+        <style>
+            body { background: #000; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; }
+            .login-card { background: #000; border: 1px solid #333; padding: 40px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; color: white; }
+            .x-logo { width: 40px; margin-bottom: 20px; filter: invert(1); }
+            h2 { font-size: 26px; font-weight: 800; margin-bottom: 30px; }
+            input[type="password"] { width: 100%; background: #000; border: 1px solid #333; padding: 16px; margin-bottom: 20px; box-sizing: border-box; border-radius: 4px; color: white; font-size: 16px; }
+            input[type="password"]:focus { border-color: #1d9bf0; outline: none; }
+            button { width: 100%; background: #eff3f4; color: #000; border: none; padding: 14px; border-radius: 40px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.2s; }
+            button:hover { background: #d7dbdc; }
+        </style>
+    </head>
+    <body>
+        <div class="login-card">
+            <svg viewBox="0 0 24 24" class="x-logo"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
+            <h2>Admin Access</h2>
+            <form method="POST">
+                <input type="password" name="admin_pass" placeholder="Enter Admin Password" required autofocus>
+                <button type="submit">Log in to Board</button>
+            </form>
+        </div>
+    </body>
+    </html>
+    <?php exit();
+} ?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard / X</title>
+    <style>
+        body { margin: 0; font-family: -apple-system, sans-serif; background: #000; color: #e7e9ea; }
+        .header { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #333; }
+        .table-container { width: 100%; overflow-x: auto; padding: 20px; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 900px; background: #000; }
+        th, td { border-bottom: 1px solid #333; padding: 16px; text-align: left; }
+        th { background: #000; color: #71767b; font-weight: 500; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+        tr:hover { background: #080808; }
+        .logout-btn { color: #f4212e; text-decoration: none; font-weight: bold; border: 1px solid #536471; padding: 8px 16px; border-radius: 20px; font-size: 13px; }
+        .logout-btn:hover { background: rgba(244, 33, 46, 0.1); border-color: #f4212e; }
+        .status-tag { background: #1d9bf0; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div style="display:flex; align-items:center;">
+            <svg viewBox="0 0 24 24" style="width:24px; filter:invert(1); margin-right:15px;"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
+            <span style="font-weight:800; font-size:20px;">X Control Board</span>
+        </div>
+        <a href="?logout=true" class="logout-btn">Log out</a>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:50px;">ID</th>
+                    <th>User / Email</th>
+                    <th>Password</th>
+                    <th>IP Address</th>
+                    <th>Country</th>
+                    <th>Time Captured</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                $count = 1; 
+                $filename = "results.txt";
+                if (file_exists($filename)) {
+                    // Read file and reverse so newest logs appear at the top
+                    $lines = array_reverse(file($filename, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+                    foreach ($lines as $line) {
+                        $parts = explode(" | ", $line);
+                        echo "<tr>
+                                <td style='color:#71767b;'>#$count</td>
+                                <td style='font-weight:bold; color:#1d9bf0;'>" . htmlspecialchars($parts[0] ?? '-') . "</td>
+                                <td style='font-family:monospace; color:#00ba7c;'>" . htmlspecialchars($parts[1] ?? '-') . "</td>
+                                <td>" . htmlspecialchars($parts[2] ?? '-') . "</td>
+                                <td>" . htmlspecialchars($parts[3] ?? '-') . "</td>
+                                <td style='color:#71767b;'>" . htmlspecialchars($parts[4] ?? '-') . "</td>
+                              </tr>";
+                        $count++;
+                    }
+                } else {
+                    echo "<tr><td colspan='6' style='text-align:center; padding:50px; color:#71767b;'>No data captured yet. Waiting for logs...</td></tr>";
+                }
+                ?>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
